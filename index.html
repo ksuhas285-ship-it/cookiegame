@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cookie Clicker Galaxy - Grandma's Bakery</title>
+    <meta name="description" content="An addictive cookie clicker game with achievements, upgrades, and global leaderboards!">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <script type="module" src="main.js" defer></script>
+</head>
+<body>
+
+    <!-- Name overlay (shown before game starts) -->
+    <div id="name-overlay">
+        <div class="overlay-dialog">
+            <h1>🍪 Grandma's Galaxy Bakery</h1>
+            <p>Enter your name to begin your cosmic baking adventure!</p>
+            <form id="name-form">
+                <input type="text" id="player-name-input" maxlength="16" placeholder="Your name" required autocomplete="off">
+                <button type="submit" class="btn-primary">Start Baking 🚀</button>
+            </form>
+            <p class="overlay-hint">✨ Your best score will appear on the global leaderboard</p>
+        </div>
+    </div>
+
+    <div id="game-container">
+        <!-- COOKIE PANEL -->
+        <div class="section" id="cookie-section">
+            <div id="cookie-inner">
+                <div id="bakery-title">Grandma's Galaxy Bakery</div>
+                <div id="player-info">
+                    Player: <span id="player-name-display">-</span>
+                </div>
+
+                <div id="score">0 cookies</div>
+                <div id="cps">per second: 0.0</div>
+                <div id="clicks-counter">total clicks: 0</div>
+
+                <div id="big-cookie">
+                    <svg id="cookie-svg" viewBox="0 0 100 100">
+                        <defs>
+                            <!-- Base shading -->
+                            <radialGradient id="doughShadow" cx="50%" cy="65%" r="60%">
+                                <stop offset="0%" stop-color="rgba(0,0,0,0)"/>
+                                <stop offset="100%" stop-color="rgba(0,0,0,0.55)"/>
+                            </radialGradient>
+                            <radialGradient id="doughHighlight" cx="35%" cy="25%" r="40%">
+                                <stop offset="0%" stop-color="rgba(255,255,255,0.9)"/>
+                                <stop offset="60%" stop-color="rgba(255,255,255,0.0)"/>
+                                <stop offset="100%" stop-color="rgba(255,255,255,0.0)"/>
+                            </radialGradient>
+
+                            <!-- Special skin gradients -->
+                            <radialGradient id="skinGalaxy" cx="50%" cy="50%" r="60%">
+                                <stop offset="0%" stop-color="#1e293b"/>
+                                <stop offset="30%" stop-color="#4f46e5"/>
+                                <stop offset="55%" stop-color="#0ea5e9"/>
+                                <stop offset="80%" stop-color="#111827"/>
+                            </radialGradient>
+
+                            <radialGradient id="skinShadow" cx="50%" cy="40%" r="55%">
+                                <stop offset="0%" stop-color="#111827"/>
+                                <stop offset="40%" stop-color="#020617"/>
+                                <stop offset="75%" stop-color="#020617"/>
+                            </radialGradient>
+
+                            <radialGradient id="skinLava" cx="50%" cy="55%" r="60%">
+                                <stop offset="0%" stop-color="#fee2e2"/>
+                                <stop offset="30%" stop-color="#f97316"/>
+                                <stop offset="65%" stop-color="#b91c1c"/>
+                                <stop offset="90%" stop-color="#7f1d1d"/>
+                            </radialGradient>
+                        </defs>
+
+                        <!-- Base dough (fill is changed by JS) -->
+                        <circle id="cookie-dough" cx="50" cy="50" r="46" fill="#d08b55" stroke="#000" stroke-width="1.5" />
+                        <!-- Soft shadow toward bottom -->
+                        <circle cx="50" cy="58" r="40" fill="url(#doughShadow)" opacity="0.55" />
+                        <!-- Gloss highlight -->
+                        <ellipse cx="36" cy="32" rx="24" ry="16" fill="url(#doughHighlight)" opacity="0.9" />
+                        <!-- Subtle inner rim -->
+                        <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1" />
+
+                        <!-- Chips -->
+                        <g fill="#3e2723">
+                            <circle cx="30" cy="30" r="5.5" />
+                            <circle cx="70" cy="25" r="6.5" />
+                            <circle cx="50" cy="60" r="5.5" />
+                            <circle cx="25" cy="65" r="4.5" />
+                            <circle cx="75" cy="70" r="5.5" />
+                            <circle cx="50" cy="85" r="3.8" />
+                            <circle cx="80" cy="45" r="4.5" />
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- COOKIE LAB -->
+                <div class="custom-controls">
+                    <div class="custom-title">🔬 COOKIE LAB</div>
+
+                    <div id="skins-grid" class="skins-grid"></div>
+
+                    <div class="control-row">
+                        <span>Dance mode</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="anim-toggle">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div id="next-skin-progress"></div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn-primary" type="button" onclick="saveGame()">💾 Save</button>
+                    <button class="btn-danger" type="button" onclick="resetGame()">🗑️ Reset</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ACHIEVEMENTS + LEADERBOARD PANEL -->
+        <div class="section" id="mid-section">
+            <div class="header">🌌 GALAXY DASHBOARD</div>
+
+            <!-- SCOREBOARD -->
+            <div id="scoreboard" class="scoreboard">
+                <div class="score-card">
+                    <div class="score-label">Best Cookies</div>
+                    <div id="best-score-value" class="score-value">0</div>
+                </div>
+                <div class="score-card">
+                    <div class="score-label">Total Baked</div>
+                    <div id="total-baked-value" class="score-value">0</div>
+                </div>
+                <div class="score-card">
+                    <div class="score-label">Global Rank</div>
+                    <div id="rank-value" class="score-value">–</div>
+                </div>
+            </div>
+
+            <div class="subheader">🏆 ACHIEVEMENTS</div>
+            <div id="achievement-list">
+                <div class="locked-placeholder">Play to unlock achievements...</div>
+            </div>
+
+            <div class="subheader">📊 LEADERBOARD</div>
+            <div id="leaderboard-list"></div>
+        </div>
+
+        <!-- STORE + UPGRADES PANEL -->
+        <div class="section" id="store-section">
+            <div class="header">🛒 STORE</div>
+
+            <div id="upgrades-wrapper">
+                <div class="subheader">⬆️ UPGRADES</div>
+                <div id="upgrades-list"></div>
+            </div>
+
+            <div class="subheader">🏗️ BUILDINGS</div>
+            <div id="buildings-list"></div>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+</body>
+</html>
